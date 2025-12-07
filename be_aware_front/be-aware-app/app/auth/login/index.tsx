@@ -1,7 +1,53 @@
+import { useState } from "react";
 import { View, Text, TextInput, StyleSheet, TouchableOpacity } from "react-native";
 import { router } from "expo-router";
+import { login } from "../../services/auth";
 
 export default function LoginScreen() {
+  const [correo, setCorreo] = useState("");
+  const [contrasena, setContrasena] = useState("");
+  const [errorMessage, setErrorMessage] = useState("");
+async function handleLogin() {
+  setErrorMessage("");
+
+  // Validaciones
+  if (!correo || !contrasena) {
+    return setErrorMessage("Todos los campos son obligatorios");
+  }
+
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!emailRegex.test(correo)) {
+    return setErrorMessage("Por favor ingresa un correo válido");
+  }
+
+  try {
+    const response = await login(correo, contrasena);
+
+    if (response.error) {
+      return setErrorMessage(response.error);
+    }
+
+    // Guardar tokens en Asyncstorage o estado global
+    console.log("Login exitoso, tokens:", {
+      access: response.access,
+      refresh: response.refresh,
+      usuario: response.usuario
+    });
+
+    // Redirigir al home (inactivo)
+    router.replace("/(tabs)");
+    
+  } catch (err: unknown) {
+    console.error("Error en login:", err);
+    if (err instanceof Error) {
+      setErrorMessage(err.message || "Credenciales incorrectas");
+    } else if (typeof err === "string") {
+      setErrorMessage(err);
+    } else {
+      setErrorMessage("Credenciales incorrectas");
+    }
+  }
+}
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Be Aware</Text>
@@ -11,10 +57,16 @@ export default function LoginScreen() {
 
         <Text style={styles.icon}>🔒</Text>
 
+        {errorMessage !== "" && (
+          <Text style={styles.errorText}>{errorMessage}</Text>
+        )}
+
         <TextInput
           style={styles.input}
-          placeholder="Correo Electronico"
+          placeholder="Correo Electrónico"
           placeholderTextColor="#999"
+          value={correo}
+          onChangeText={setCorreo}
         />
 
         <TextInput
@@ -22,14 +74,13 @@ export default function LoginScreen() {
           placeholder="Contraseña"
           placeholderTextColor="#999"
           secureTextEntry
+          value={contrasena}
+          onChangeText={setContrasena}
         />
 
         <Text style={styles.forgot}>¿Olvidaste tu contraseña?</Text>
 
-        <TouchableOpacity
-          style={styles.button}
-          onPress={() => router.replace("/(tabs)")}
-        >
+        <TouchableOpacity style={styles.button} onPress={handleLogin}>
           <Text style={styles.buttonText}>Iniciar Sesión</Text>
         </TouchableOpacity>
 
@@ -61,7 +112,7 @@ const styles = StyleSheet.create({
     color: "#532E8A",
   },
   card: {
-    width: "100%",
+    width: "50%",
     backgroundColor: "#FFFFFF",
     padding: 25,
     borderRadius: 20,
@@ -79,6 +130,13 @@ const styles = StyleSheet.create({
   icon: {
     fontSize: 40,
     marginBottom: 20,
+  },
+  errorText: {
+    color: "red",
+    fontSize: 14,
+    fontWeight: "600",
+    marginBottom: 10,
+    textAlign: "center",
   },
   input: {
     width: "100%",
