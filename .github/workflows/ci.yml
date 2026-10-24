@@ -1,0 +1,20 @@
+name: CI
+on:
+  push:
+    branches: [feature/Api]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: api-BeAware/config } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: api-BeAware/requirements-dev.txt
+      - run: pip install -r ../requirements-dev.txt
+      - run: ruff check .
+      - run: python manage.py makemigrations --check --dry-run --settings=config.settings_test
+      - run: pytest

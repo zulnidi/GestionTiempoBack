@@ -1,5 +1,6 @@
+from django.contrib.auth.hashers import check_password, make_password
+
 from usuario.models import Usuario
-from django.contrib.auth.hashers import make_password, check_password
 
 
 class UsuarioRepository:
@@ -47,6 +48,8 @@ class UsuarioRepository:
             for key, value in kwargs.items():
                 if key == 'contrasena':
                     value = make_password(value)
+                if key == 'id_personalidad':
+                    key = 'id_personalidad_id'
                 setattr(usuario, key, value)
             usuario.save()
         return usuario

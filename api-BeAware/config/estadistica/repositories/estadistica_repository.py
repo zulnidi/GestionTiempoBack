@@ -1,5 +1,5 @@
+
 from estadistica.models import Estadistica
-from datetime import date
 
 
 class EstadisticaRepository:

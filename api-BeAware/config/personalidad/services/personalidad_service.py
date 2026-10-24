@@ -1,3 +1,4 @@
+from core.errors import RecursoNoEncontrado
 from personalidad.repositories.personalidad_repository import PersonalidadRepository
 
 
@@ -23,7 +24,7 @@ class PersonalidadService:
         """Obtener personalidad por ID"""
         personalidad = PersonalidadRepository.get_by_id(id_personalidad)
         if not personalidad:
-            raise ValueError(f"Personalidad con ID {id_personalidad} no encontrada")
+            raise RecursoNoEncontrado(f"Personalidad con ID {id_personalidad} no encontrada")
         return personalidad
 
     @staticmethod
@@ -41,7 +42,7 @@ class PersonalidadService:
         """Actualizar personalidad con validaciones"""
         personalidad = PersonalidadRepository.get_by_id(id_personalidad)
         if not personalidad:
-            raise ValueError(f"Personalidad con ID {id_personalidad} no encontrada")
+            raise RecursoNoEncontrado(f"Personalidad con ID {id_personalidad} no encontrada")
         
         if 'nombre' in kwargs and len(kwargs['nombre']) < 3:
             raise ValueError("El nombre debe tener al menos 3 caracteres")
@@ -55,5 +56,5 @@ class PersonalidadService:
     def eliminar_personalidad(id_personalidad):
         """Eliminar personalidad"""
         if not PersonalidadRepository.get_by_id(id_personalidad):
-            raise ValueError(f"Personalidad con ID {id_personalidad} no encontrada")
+            raise RecursoNoEncontrado(f"Personalidad con ID {id_personalidad} no encontrada")
         return PersonalidadRepository.delete(id_personalidad)

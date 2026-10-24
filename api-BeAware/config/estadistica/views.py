@@ -1,79 +1,38 @@
-from rest_framework import viewsets, status
 from rest_framework.decorators import action
-from rest_framework.response import Response
-from estadistica.models import Estadistica
+
+from core.viewsets import ServiceViewSet
 from estadistica.serializers.estadistica_serializer import EstadisticaSerializer
 from estadistica.services.estadistica_service import EstadisticaService
 
 
-class EstadisticaCRUD(viewsets.ModelViewSet):
-    """CRUD para Estadística con DRF"""
-    queryset = Estadistica.objects.all()
+class EstadisticaCRUD(ServiceViewSet):
+    """Uso diario. Cada usuario gestiona solo sus registros; un ADMIN ve todos."""
+
     serializer_class = EstadisticaSerializer
     lookup_field = 'id_estadistica'
+    service = EstadisticaService
+    ops = {
+        'create': 'crear_estadistica',
+        'retrieve': 'obtener_estadistica',
+        'list': 'listar_estadisticas',
+        'update': 'actualizar_estadistica',
+        'destroy': 'eliminar_estadistica',
+    }
+    create_fields = {
+        'id_usuario': None,
+        'fecha': ServiceViewSet.REQUIRED,
+        'tiempo_uso': ServiceViewSet.REQUIRED,
+        'estado': None,  # si no se envía, se calcula con el límite diario del usuario
+    }
+    update_fields = ('fecha', 'tiempo_uso', 'estado')
+    owner_attr = 'id_usuario_id'
+    admin_actions = frozenset({'por_estado'})
 
-    def create(self, request, *args, **kwargs):
-        """Crear una nueva estadística"""
-        try:
-            estadistica = EstadisticaService.crear_estadistica(
-                id_usuario=request.data.get('id_usuario'),
-                fecha=request.data.get('fecha'),
-                tiempo_uso=request.data.get('tiempo_uso'),
-                estado=request.data.get('estado')
-            )
-            serializer = self.get_serializer(estadistica)
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        except ValueError as e:
-            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
-
-    def retrieve(self, request, *args, **kwargs):
-        """Obtener una estadística específica"""
-        try:
-            estadistica = EstadisticaService.obtener_estadistica(kwargs.get('id_estadistica'))
-            serializer = self.get_serializer(estadistica)
-            return Response(serializer.data)
-        except ValueError as e:
-            return Response({'error': str(e)}, status=status.HTTP_404_NOT_FOUND)
-
-    def list(self, request, *args, **kwargs):
-        """Listar todas las estadísticas"""
-        estadisticas = EstadisticaService.listar_estadisticas()
-        serializer = self.get_serializer(estadisticas, many=True)
-        return Response(serializer.data)
-
-    def update(self, request, *args, **kwargs):
-        """Actualizar una estadística"""
-        try:
-            estadistica = EstadisticaService.actualizar_estadistica(
-                kwargs.get('id_estadistica'),
-                **request.data
-            )
-            serializer = self.get_serializer(estadistica)
-            return Response(serializer.data)
-        except ValueError as e:
-            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
-
-    def destroy(self, request, *args, **kwargs):
-        """Eliminar una estadística"""
-        try:
-            EstadisticaService.eliminar_estadistica(kwargs.get('id_estadistica'))
-            return Response(status=status.HTTP_204_NO_CONTENT)
-        except ValueError as e:
-            return Response({'error': str(e)}, status=status.HTTP_404_NOT_FOUND)
-
-    @action(detail=False, methods=['get'], url_path='usuario/(?P<id_usuario>[^/.]+)')
+    @action(detail=False, methods=['get'], url_path=r'usuario/(?P<id_usuario>\d+)')
     def por_usuario(self, request, id_usuario=None):
-        """Obtener estadísticas de un usuario"""
-        estadisticas = EstadisticaService.obtener_estadisticas_usuario(id_usuario)
-        serializer = self.get_serializer(estadisticas, many=True)
-        return Response(serializer.data)
+        self.require_owner_or_admin(id_usuario)
+        return self.respond(EstadisticaService.obtener_estadisticas_usuario(int(id_usuario)), many=True)
 
-    @action(detail=False, methods=['get'], url_path='por-estado/(?P<estado>[^/.]+)')
+    @action(detail=False, methods=['get'], url_path=r'por-estado/(?P<estado>[^/.]+)')
     def por_estado(self, request, estado=None):
-        """Obtener estadísticas por estado"""
-        try:
-            estadisticas = EstadisticaService.obtener_estadisticas_por_estado(estado)
-            serializer = self.get_serializer(estadisticas, many=True)
-            return Response(serializer.data)
-        except ValueError as e:
-            return Response({'error': str(e)}, status=status.HTTP_400_BAD_REQUEST)
+        return self.respond(EstadisticaService.obtener_estadisticas_por_estado(estado), many=True)

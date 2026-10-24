@@ -1,0 +1,10 @@
+[run]
+omit =
+    */migrations/*
+    manage.py
+    config/asgi.py
+    config/wsgi.py
+    config/settings_test.py
+    tests/*
+    */admin.py
+    */apps.py

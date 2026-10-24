@@ -1,10 +1,11 @@
-from django.urls import path, include
+from django.urls import include, path
 from rest_framework.routers import DefaultRouter
-from usuario.views import UsuarioCRUD
-from personalidad.views import PersonalidadCRUD
-from perfiles.views import PerfilCRUD
-from estadistica.views import EstadisticaCRUD
+
 from configuracion.views import ConfiguracionCRUD
+from estadistica.views import EstadisticaCRUD
+from perfiles.views import PerfilCRUD
+from personalidad.views import PersonalidadCRUD
+from usuario.views import UsuarioCRUD
 
 router = DefaultRouter()
 router.register(r'usuarios', UsuarioCRUD, basename='usuario')

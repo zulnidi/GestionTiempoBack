@@ -1,5 +1,6 @@
-from django.db import models
 from django.contrib.auth.hashers import make_password
+from django.db import models
+
 from personalidad.models import Personalidad
 
 
@@ -29,6 +30,10 @@ class Usuario(models.Model):
         verbose_name = 'Usuario'
         verbose_name_plural = 'Usuarios'
         ordering = ['-fecha_registro']
+
+    # Requeridos por DRF para tratar a Usuario como usuario autenticado.
+    is_authenticated = True
+    is_anonymous = False
 
     def __str__(self):
         return f"{self.nombre} ({self.correo})"

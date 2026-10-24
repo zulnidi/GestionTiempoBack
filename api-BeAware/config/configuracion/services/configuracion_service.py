@@ -1,4 +1,6 @@
 from configuracion.repositories.configuracion_repository import ConfiguracionRepository
+from core.errors import RecursoNoEncontrado
+from usuario.repositories.usuario_repository import UsuarioRepository
 
 
 class ConfiguracionService:
@@ -9,6 +11,8 @@ class ConfiguracionService:
     @staticmethod
     def crear_configuracion(id_usuario, modo_oscuro=False, idioma='es', notificaciones=True):
         """Crear una nueva configuración con validaciones"""
+        if not UsuarioRepository.get_by_id(id_usuario):
+            raise RecursoNoEncontrado(f"Usuario con ID {id_usuario} no encontrado")
         if ConfiguracionRepository.get_by_usuario(id_usuario):
             raise ValueError(f"El usuario {id_usuario} ya tiene una configuración asignada")
         
@@ -22,7 +26,7 @@ class ConfiguracionService:
         """Obtener configuración por ID"""
         configuracion = ConfiguracionRepository.get_by_id(id_config)
         if not configuracion:
-            raise ValueError(f"Configuración con ID {id_config} no encontrada")
+            raise RecursoNoEncontrado(f"Configuración con ID {id_config} no encontrada")
         return configuracion
 
     @staticmethod
@@ -30,7 +34,7 @@ class ConfiguracionService:
         """Obtener configuración por usuario"""
         configuracion = ConfiguracionRepository.get_by_usuario(id_usuario)
         if not configuracion:
-            raise ValueError(f"Configuración para usuario {id_usuario} no encontrada")
+            raise RecursoNoEncontrado(f"Configuración para usuario {id_usuario} no encontrada")
         return configuracion
 
     @staticmethod
@@ -43,7 +47,7 @@ class ConfiguracionService:
         """Actualizar configuración con validaciones"""
         configuracion = ConfiguracionRepository.get_by_id(id_config)
         if not configuracion:
-            raise ValueError(f"Configuración con ID {id_config} no encontrada")
+            raise RecursoNoEncontrado(f"Configuración con ID {id_config} no encontrada")
         
         if 'idioma' in kwargs and kwargs['idioma'] not in ConfiguracionService.IDIOMAS_SOPORTADOS:
             raise ValueError(f"Idioma no soportado. Idiomas válidos: {', '.join(ConfiguracionService.IDIOMAS_SOPORTADOS)}")
@@ -54,5 +58,5 @@ class ConfiguracionService:
     def eliminar_configuracion(id_config):
         """Eliminar configuración"""
         if not ConfiguracionRepository.get_by_id(id_config):
-            raise ValueError(f"Configuración con ID {id_config} no encontrada")
+            raise RecursoNoEncontrado(f"Configuración con ID {id_config} no encontrada")
         return ConfiguracionRepository.delete(id_config)
