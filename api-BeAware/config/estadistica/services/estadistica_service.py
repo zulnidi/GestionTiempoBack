@@ -77,6 +77,8 @@ class EstadisticaService:
         
         if 'tiempo_uso' in kwargs:
             EstadisticaService._validar_tiempo(kwargs['tiempo_uso'])
+            if 'estado' not in kwargs:  # el estado sigue al nuevo tiempo de uso
+                kwargs['estado'] = EstadisticaService.calcular_estado(estadistica.id_usuario_id, kwargs['tiempo_uso'])
         
         return EstadisticaRepository.update(id_estadistica, **kwargs)
 

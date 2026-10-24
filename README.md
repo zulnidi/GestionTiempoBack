@@ -4,7 +4,7 @@ API REST en **Django + DRF + PostgreSQL** con autenticación JWT, permisos por r
 
 [![CI](https://github.com/zulnidi/GestionTiempoBack/actions/workflows/ci.yml/badge.svg?branch=feature/Api)](https://github.com/zulnidi/GestionTiempoBack/actions/workflows/ci.yml)
 
-**English summary:** Django REST API for daily screen-time tracking. Layered design (views → services → repositories → models) with one reusable `ServiceViewSet` base class, JWT authentication for a custom `Usuario` model, owner/admin permissions, centralized error mapping and OpenAPI docs (`/api/docs/`). 43 pytest tests (SQLite, no PostgreSQL needed), ruff clean, CI workflow included (not executed in the dev environment).
+**English summary:** Django REST API for daily screen-time tracking. Layered design (views → services → repositories → models) with one reusable `ServiceViewSet` base class, JWT authentication for a custom `Usuario` model, owner/admin permissions, centralized error mapping and OpenAPI docs (`/api/docs/`). 44 pytest tests (SQLite, no PostgreSQL needed), ruff clean, CI workflow included (not executed in the dev environment).
 
 ## Qué hace
 
@@ -76,7 +76,7 @@ python manage.py runserver
 ```bash
 cd api-BeAware/config
 pip install -r ../requirements-dev.txt
-pytest          # 43 pruebas, ~96 % de cobertura (SQLite en memoria, sin PostgreSQL)
+pytest          # 44 pruebas, ~96 % de cobertura (SQLite en memoria, sin PostgreSQL)
 ruff check .
 ```
 

@@ -67,6 +67,12 @@ class TestEstadisticas:
         assert (dentro.status_code, dentro.data['estado']) == (201, 'DENTRO_DEL_LIMITE')
         assert fuera.data['estado'] == 'EXCEDIDO' and fuera.data['id_usuario'] == u.id_usuario
 
+    def test_actualizar_tiempo_recalcula_el_estado(self, client_for, make_user):
+        c = client_for(make_user(limite_diario=30))
+        e = c.post(EST, {'fecha': '2030-01-01', 'tiempo_uso': 10}, format='json').data
+        r = c.patch(f"{EST}{e['id_estadistica']}/", {'tiempo_uso': 45}, format='json')
+        assert r.data['estado'] == 'EXCEDIDO'
+
     def test_validaciones(self, client_for, user):
         c = client_for(user)
         base = {'fecha': '2030-01-01', 'tiempo_uso': 10}
